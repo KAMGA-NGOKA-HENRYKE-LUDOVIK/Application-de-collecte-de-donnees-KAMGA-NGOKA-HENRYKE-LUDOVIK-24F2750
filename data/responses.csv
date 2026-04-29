@@ -1,0 +1,7 @@
+timestamp,age,genre,ville,categorie_produit,montant_achat,frequence_achat,canal_achat,satisfaction
+2026-04-28 13:44:16,24,Femme,Douala,Cosmétiques,6000-9000,2,En ligne,3
+2026-04-28 13:45:30,20,Homme,Yaounde,Maison & Mobilier,21000-24000,4,Boutique physique,3
+2026-04-28 13:46:36,22,Femme,Buea,Vêtements,9000-12000,1,Marché,2
+2026-04-28 13:47:59,16,Femme,Douala,Alimentation,3000-6000,2,Marché,3
+2026-04-28 13:49:32,22,Homme,Bafoussam,Vêtements,18000-21000,2,En ligne,3
+2026-04-28 13:50:42,23,Femme,Bafoussam,Téléphonie,9000-12000,1,Boutique physique,4

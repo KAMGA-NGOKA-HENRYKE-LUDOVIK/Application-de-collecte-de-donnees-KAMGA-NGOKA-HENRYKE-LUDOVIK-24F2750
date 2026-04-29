@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VentesStat — Tableau de bord</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    body { padding-bottom: 80px; }
+
+    /* ── Barre d'icônes en bas ─────────────────────────────── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #1a1d27;
+      border-top: 1px solid #2e3250;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 0 14px;
+      z-index: 100;
+    }
+    .bn-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: #7b82a8;
+      font-size: 11px;
+      font-weight: 600;
+      position: relative;
+      padding: 6px 20px;
+      border-radius: 12px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .bn-item:hover { color: #4f8ef7; background: rgba(79,142,247,0.08); }
+    .bn-item.active { color: #4f8ef7; }
+    .bn-icon { font-size: 24px; line-height: 1; }
+    .bn-label { font-size: 11px; }
+
+    /* Tooltip */
+    .bn-item .tooltip {
+      position: absolute;
+      bottom: 70px;
+      background: #22263a;
+      border: 1px solid #2e3250;
+      color: #e8eaf6;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .bn-item:hover .tooltip { opacity: 1; }
+
+    /* Table */
+    .th {
+      padding: 10px 12px;
+      text-align: left;
+      color: #7b82a8;
+      font-size: 11px;
+      font-weight: 700;
+      border-bottom: 2px solid #2e3250;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .td {
+      padding: 9px 12px;
+      color: #e8eaf6;
+      font-size: 13px;
+      border-bottom: 1px solid #1e2235;
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(79,142,247,0.05); }
+
+    /* Sections */
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="dash-header">
+      <h1>Analyse descriptive — Commerce & Ventes</h1>
+      <p><span id="total-badge">Chargement...</span></p>
+    </div>
+
+    <!-- KPI Cards (toujours visibles) -->
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-value" id="kpi-total">—</div><div class="kpi-label">Réponses</div></div>
+      <div class="kpi-card"><div class="kpi-value" id="kpi-age">—</div><div class="kpi-label">Âge moyen</div></div>
+      <div class="kpi-card"><div class="kpi-value" id="kpi-montant">—</div><div class="kpi-label">Achat moyen (F)</div></div>
+      <div class="kpi-card"><div class="kpi-value" id="kpi-satisfaction">—</div><div class="kpi-label">Satisfaction /5</div></div>
+    </div>
+
+    <!-- Section Variables Numériques -->
+    <div class="tab-section" id="section-numerique">
+      <h2 class="section-title">📐 Variables numériques</h2>
+      <div class="stats-grid" id="stats-numeriques"></div>
+
+      <h2 class="section-title">📈 Distribution des montants d'achat</h2>
+      <div class="chart-card chart-wide">
+        <canvas id="chart-montants"></canvas>
+      </div>
+    </div>
+
+    <!-- Tableau des données brutes -->
+    <div class="tab-section" id="section-tableau">
+      <h2 class="section-title">📋 Tableau des données collectées</h2>
+      <div class="chart-card" style="overflow-x:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <span style="color:#7b82a8; font-size:13px;">Total : <strong id="table-count" style="color:#4f8ef7;">—</strong> réponses</span>
+          <input id="table-search" type="text" placeholder="🔍 Rechercher..." style="background:#13151f;border:1px solid #2e3250;border-radius:8px;padding:6px 12px;color:#e8eaf6;font-size:13px;outline:none;width:200px;"/>
+        </div>
+        <table id="data-table" style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr>
+              <th class="th">#</th>
+              <th class="th">Date</th>
+              <th class="th">Âge</th>
+              <th class="th">Genre</th>
+              <th class="th">Ville</th>
+              <th class="th">Catégorie</th>
+              <th class="th">Montant</th>
+              <th class="th">Fréquence</th>
+              <th class="th">Canal</th>
+              <th class="th">Satisfaction</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr><td colspan="10" style="text-align:center;color:#7b82a8;padding:20px;">Chargement...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section Variables Catégorielles -->
+    <div class="tab-section" id="section-categoriel">
+      <h2 class="section-title">📊 Variables catégorielles</h2>
+      <div class="charts-grid">
+        <div class="chart-card"><h3>Répartition par Genre</h3><canvas id="chart-genre"></canvas></div>
+        <div class="chart-card"><h3>Canal d'achat préféré</h3><canvas id="chart-canal"></canvas></div>
+        <div class="chart-card"><h3>Catégories de produits</h3><canvas id="chart-categorie"></canvas></div>
+        <div class="chart-card"><h3>Villes des répondants</h3><canvas id="chart-ville"></canvas></div>
+      </div>
+    </div>
+
+    <div id="no-data" style="display:none;" class="alert alert-info">
+      ℹ️ Aucune donnée disponible. <a href="/">Remplissez le formulaire</a>.
+    </div>
+
+  </div>
+
+  <!-- Barre de navigation en bas -->
+  <nav class="bottom-nav">
+    <a class="bn-item" href="/">
+      <span class="tooltip">Formulaire de collecte</span>
+      <span class="bn-icon">📋</span>
+      <span class="bn-label">Collecte</span>
+    </a>
+    <a class="bn-item" href="/dashboard?tab=numerique" onclick="showTab('numerique', this)">
+      <span class="tooltip">Variables numériques</span>
+      <span class="bn-icon">📐</span>
+      <span class="bn-label">Numérique</span>
+    </a>
+    <a class="bn-item" href="/dashboard?tab=categoriel" onclick="showTab('categoriel', this)">
+      <span class="tooltip">Variables catégorielles</span>
+      <span class="bn-icon">📊</span>
+      <span class="bn-label">Catégoriel</span>
+    </a>
+    <a class="bn-item" href="/dashboard?tab=tableau" onclick="showTab('tableau', this)">
+      <span class="tooltip">Tableau des données</span>
+      <span class="bn-icon">📋</span>
+      <span class="bn-label">Données</span>
+    </a>
+  </nav>
+
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script>
+    // Lire le tab depuis l'URL
+    function getTab() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("tab") || "numerique";
+    }
+
+    function showTab(tab, el) {
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".bn-item").forEach(b => b.classList.remove("active"));
+      document.getElementById("section-" + tab).classList.add("active");
+      if (el) el.classList.add("active");
+    }
+
+    // Activer le bon tab au chargement
+    const currentTab = getTab();
+    document.addEventListener("DOMContentLoaded", () => {
+      showTab(currentTab);
+      // Marquer le bon bouton actif
+      document.querySelectorAll(".bn-item").forEach(b => {
+        if (b.href && b.href.includes("tab=" + currentTab)) b.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>

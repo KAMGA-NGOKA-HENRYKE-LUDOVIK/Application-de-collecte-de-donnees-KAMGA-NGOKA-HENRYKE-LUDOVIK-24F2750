@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VentesStat — Formulaire</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <style>
+    body { padding-bottom: 80px; }
+
+    /* ── Colonnes défilantes ───────────────────────────────── */
+    .scroll-col {
+      position: fixed;
+      top: 0; bottom: 80px;
+      width: 90px;
+      overflow: hidden;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .scroll-left  { left: 0; }
+    .scroll-right { right: 0; }
+
+    /* Dégradé haut/bas pour effet fondu */
+    .scroll-col::before,
+    .scroll-col::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0;
+      height: 80px;
+      z-index: 2;
+    }
+    .scroll-col::before { top: 0;    background: linear-gradient(to bottom, #0f1117, transparent); }
+    .scroll-col::after  { bottom: 0; background: linear-gradient(to top,   #0f1117, transparent); }
+
+    .scroll-track {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px 8px;
+      animation: scrollUp 18s linear infinite;
+    }
+    .scroll-reverse {
+      animation: scrollDown 22s linear infinite;
+    }
+
+    @keyframes scrollUp {
+      0%   { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+    @keyframes scrollDown {
+      0%   { transform: translateY(-50%); }
+      100% { transform: translateY(0); }
+    }
+
+    .scroll-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      border: 1px solid rgba(79,142,247,0.15);
+      border-radius: 12px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .scroll-item img {
+      width: 90px;
+      height: 80px;
+      object-fit: cover;
+      display: block;
+    }
+    .si-label {
+      font-size: 8px;
+      color: #e8eaf6;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(0,0,0,0.6);
+      width: 100%;
+      padding: 4px 2px;
+    }
+
+    /* ── Barre d'icônes en bas ─────────────────────────────── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #1a1d27;
+      border-top: 1px solid #2e3250;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 0 14px;
+      z-index: 100;
+    }
+    .bn-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: #7b82a8;
+      font-size: 11px;
+      font-weight: 600;
+      position: relative;
+      padding: 6px 20px;
+      border-radius: 12px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .bn-item:hover { color: #4f8ef7; background: rgba(79,142,247,0.08); }
+    .bn-item.active { color: #4f8ef7; }
+    .bn-item.active .bn-icon {
+      background: linear-gradient(135deg, #4f8ef7, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .bn-icon { font-size: 24px; line-height: 1; }
+    .bn-label { font-size: 11px; }
+
+    /* Tooltip */
+    .bn-item .tooltip {
+      position: absolute;
+      bottom: 70px;
+      background: #22263a;
+      border: 1px solid #2e3250;
+      color: #e8eaf6;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .bn-item:hover .tooltip { opacity: 1; }
+  </style>
+</head>
+<body>
+
+    <!-- Colonne gauche défilante -->
+  <div class="scroll-col scroll-left">
+    <div class="scroll-track">
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=200&q=80" alt="Alimentation" loading="lazy"/><span class="si-label">Alimentation</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=200&q=80" alt="Téléphonie" loading="lazy"/><span class="si-label">Téléphonie</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=200&q=80" alt="Vêtements" loading="lazy"/><span class="si-label">Vêtements</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=200&q=80" alt="Électronique" loading="lazy"/><span class="si-label">Électronique</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=200&q=80" alt="Cosmétiques" loading="lazy"/><span class="si-label">Cosmétiques</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200&q=80" alt="Mobilier" loading="lazy"/><span class="si-label">Mobilier</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=200&q=80" alt="Marché" loading="lazy"/><span class="si-label">Marché</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=200&q=80" alt="Alimentation" loading="lazy"/><span class="si-label">Alimentation</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=200&q=80" alt="Téléphonie" loading="lazy"/><span class="si-label">Téléphonie</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=200&q=80" alt="Vêtements" loading="lazy"/><span class="si-label">Vêtements</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=200&q=80" alt="Électronique" loading="lazy"/><span class="si-label">Électronique</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=200&q=80" alt="Cosmétiques" loading="lazy"/><span class="si-label">Cosmétiques</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200&q=80" alt="Mobilier" loading="lazy"/><span class="si-label">Mobilier</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=200&q=80" alt="Marché" loading="lazy"/><span class="si-label">Marché</span></div>
+    </div>
+  </div>
+
+  <!-- Colonne droite défilante -->
+  <div class="scroll-col scroll-right">
+    <div class="scroll-track scroll-reverse">
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=200&q=80" alt="Électronique" loading="lazy"/><span class="si-label">Électronique</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=200&q=80" alt="Cosmétiques" loading="lazy"/><span class="si-label">Cosmétiques</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200&q=80" alt="Mobilier" loading="lazy"/><span class="si-label">Mobilier</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=200&q=80" alt="Alimentation" loading="lazy"/><span class="si-label">Alimentation</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=200&q=80" alt="Vêtements" loading="lazy"/><span class="si-label">Vêtements</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=200&q=80" alt="Téléphonie" loading="lazy"/><span class="si-label">Téléphonie</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=200&q=80" alt="Marché" loading="lazy"/><span class="si-label">Marché</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=200&q=80" alt="Électronique" loading="lazy"/><span class="si-label">Électronique</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=200&q=80" alt="Cosmétiques" loading="lazy"/><span class="si-label">Cosmétiques</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200&q=80" alt="Mobilier" loading="lazy"/><span class="si-label">Mobilier</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=200&q=80" alt="Alimentation" loading="lazy"/><span class="si-label">Alimentation</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=200&q=80" alt="Vêtements" loading="lazy"/><span class="si-label">Vêtements</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=200&q=80" alt="Téléphonie" loading="lazy"/><span class="si-label">Téléphonie</span></div>
+      <div class="scroll-item"><img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=200&q=80" alt="Marché" loading="lazy"/><span class="si-label">Marché</span></div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    {% if request.args.get('success') %}
+    <div class="alert alert-success">
+      ✅ Réponse enregistrée avec succès ! Merci pour votre participation.
+    </div>
+    {% endif %}
+
+    {% if form_error %}
+    <div class="alert" style="background:#3b1e1e;border:1px solid #f87171;color:#f87171;padding:12px 16px;border-radius:10px;margin-bottom:20px;">
+      ❌ {{ form_error }}
+    </div>
+    {% endif %}
+
+    <!-- Entête formulaire -->
+    <div class="form-header-card">
+      <div class="fh-icon">🛍️</div>
+      <h1 class="fh-title">Enquête Commerce & Ventes</h1>
+      <p class="fh-sub">Partagez vos habitudes d'achat pour contribuer à notre analyse descriptive</p>
+      <div class="fh-badges">
+        <span class="fh-badge">📋 Collecte de données</span>
+        <span class="fh-badge">📊 Analyse statistique</span>
+        <span class="fh-badge">🔒 Anonyme</span>
+      </div>
+    </div>
+
+    <form class="form-card" action="/submit" method="POST">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="age">Âge <span class="required">*</span></label>
+          <input type="number" id="age" name="age" min="10" max="100" placeholder="Ex: 25" required />
+        </div>
+        <div class="form-group">
+          <label for="genre">Genre <span class="required">*</span></label>
+          <select id="genre" name="genre" required>
+            <option value="">-- Sélectionner --</option>
+            <option value="Homme">Homme</option>
+            <option value="Femme">Femme</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="ville">Ville <span class="required">*</span></label>
+        <input type="text" id="ville" name="ville" placeholder="Ex: Yaoundé, Douala, Bafoussam..." required />
+      </div>
+
+      <div class="form-group">
+        <label for="categorie_produit">Catégorie de produit achetée <span class="required">*</span></label>
+        <select id="categorie_produit" name="categorie_produit" required>
+          <option value="">-- Sélectionner --</option>
+          <option value="Alimentation">Alimentation</option>
+          <option value="Électronique">Électronique</option>
+          <option value="Vêtements">Vêtements</option>
+          <option value="Cosmétiques">Cosmétiques</option>
+          <option value="Maison & Mobilier">Maison & Mobilier</option>
+          <option value="Téléphonie">Téléphonie</option>
+          <option value="Autre">Autre</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="montant_achat">Montant d'achat (FCFA) <span class="required">*</span></label>
+        <select id="montant_achat" name="montant_achat" required>
+          <option value="">-- Sélectionner --</option>
+          <option value="0-3000">0-3000 FCFA</option>
+          <option value="3000-6000">3000-6000 FCFA</option>
+          <option value="6000-9000">6000-9000 FCFA</option>
+          <option value="9000-12000">9000-12000 FCFA</option>
+          <option value="12000-15000">12000-15000 FCFA</option>
+          <option value="15000-18000">15000-18000 FCFA</option>
+          <option value="18000-21000">18000-21000 FCFA</option>
+          <option value="21000-24000">21000-24000 FCFA</option>
+          <option value="24000-27000">24000-27000 FCFA</option>
+          <option value="27000-30000">27000-30000 FCFA</option>
+          <option value="30000-33000">30000-33000 FCFA</option>
+          <option value="33000-36000">33000-36000 FCFA</option>
+          <option value="36000-39000">36000-39000 FCFA</option>
+          <option value="39000-42000">39000-42000 FCFA</option>
+          <option value="42000-45000">42000-45000 FCFA</option>
+          <option value="45000-48000">45000-48000 FCFA</option>
+          <option value="48000-51000">48000-51000 FCFA</option>
+          <option value="51000-54000">51000-54000 FCFA</option>
+          <option value="54000-57000">54000-57000 FCFA</option>
+          <option value="57000-60000">57000-60000 FCFA</option>
+          <option value="60000-63000">60000-63000 FCFA</option>
+          <option value="63000-66000">63000-66000 FCFA</option>
+          <option value="66000-69000">66000-69000 FCFA</option>
+          <option value="69000-72000">69000-72000 FCFA</option>
+          <option value="72000-75000">72000-75000 FCFA</option>
+          <option value="75000-78000">75000-78000 FCFA</option>
+          <option value="78000-81000">78000-81000 FCFA</option>
+          <option value="81000-84000">81000-84000 FCFA</option>
+          <option value="84000-87000">84000-87000 FCFA</option>
+          <option value="87000-90000">87000-90000 FCFA</option>
+          <option value="90000-93000">90000-93000 FCFA</option>
+          <option value="93000-96000">93000-96000 FCFA</option>
+          <option value="96000-99000">96000-99000 FCFA</option>
+          <option value="99000-102000">99000-102000 FCFA</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="frequence_achat">Fréquence d'achat (par mois) <span class="required">*</span></label>
+        <input type="number" id="frequence_achat" name="frequence_achat" min="0" max="60" placeholder="Ex: 4" required />
+      </div>
+
+      <div class="form-group">
+        <label>Canal d'achat préféré <span class="required">*</span></label>
+        <div class="radio-group" style="justify-content: center;">
+          <label class="radio-label">
+            <input type="radio" name="canal_achat" value="Boutique physique" required />
+            🏪 Boutique physique
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="canal_achat" value="Marché" />
+            🛒 Marché
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="canal_achat" value="En ligne" />
+            💻 En ligne
+          </label>
+
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Niveau de satisfaction globale <span class="required">*</span></label>
+        <div class="stars-group">
+          {% for i in range(1, 6) %}
+          <label class="star-label">
+            <input type="radio" name="satisfaction" value="{{ i }}" required />
+            <span class="star">★</span>
+            <span class="star-num">{{ i }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">Soumettre ma réponse →</button>
+
+    </form>
+  </div>
+
+  <!-- Barre de navigation en bas -->
+  <nav class="bottom-nav">
+    <a class="bn-item active" href="/">
+      <span class="tooltip">Formulaire de collecte</span>
+      <span class="bn-icon">📋</span>
+      <span class="bn-label">Collecte</span>
+    </a>
+    <a class="bn-item" href="/dashboard?tab=numerique">
+      <span class="tooltip">Variables numériques</span>
+      <span class="bn-icon">📐</span>
+      <span class="bn-label">Numérique</span>
+    </a>
+    <a class="bn-item" href="/dashboard?tab=categoriel">
+      <span class="tooltip">Variables catégorielles</span>
+      <span class="bn-icon">📊</span>
+      <span class="bn-label">Catégoriel</span>
+    </a>
+    <a class="bn-item" href="/dashboard?tab=tableau">
+      <span class="tooltip">Tableau des données</span>
+      <span class="bn-icon">📋</span>
+      <span class="bn-label">Données</span>
+    </a>
+  </nav>
+
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+</body>
+</html>

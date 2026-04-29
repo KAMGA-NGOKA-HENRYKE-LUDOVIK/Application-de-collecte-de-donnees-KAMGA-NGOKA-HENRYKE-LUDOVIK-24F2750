@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VentesStat — Connexion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0a0d1a 0%, #0d1f3c 50%, #1a0a2e 100%);
+      color: #e8eaf6;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(79,142,247,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,142,247,0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+    }
+    .deco { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.12; pointer-events: none; }
+    .deco.d1 { width:400px; height:400px; background:#4f8ef7; top:-100px; left:-100px; }
+    .deco.d2 { width:350px; height:350px; background:#a78bfa; bottom:-80px; right:-80px; }
+
+    .login-card {
+      position: relative; z-index: 10;
+      width: 100%; max-width: 420px;
+      background: rgba(26,29,39,0.9);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(79,142,247,0.2);
+      border-radius: 24px;
+      padding: 40px 36px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+      margin: 20px;
+    }
+    .brand { text-align: center; margin-bottom: 32px; }
+    .brand-icon {
+      width: 68px; height: 68px;
+      background: linear-gradient(135deg, #4f8ef7, #a78bfa);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; margin: 0 auto 14px;
+      box-shadow: 0 10px 30px rgba(79,142,247,0.35);
+    }
+    .brand-name {
+      font-size: 26px; font-weight: 800;
+      background: linear-gradient(135deg, #4f8ef7, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .brand-sub { color: #7b82a8; font-size: 13px; }
+
+    .auth-tabs {
+      display: flex; background: #13151f;
+      border-radius: 10px; padding: 4px; margin-bottom: 28px;
+    }
+    .auth-tab {
+      flex: 1; padding: 9px; text-align: center;
+      font-size: 14px; font-weight: 600; border-radius: 7px;
+      cursor: pointer; color: #7b82a8; border: none;
+      background: transparent; transition: all 0.2s;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, #4f8ef7, #a78bfa);
+      color: #fff; box-shadow: 0 3px 10px rgba(79,142,247,0.3);
+    }
+
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .auth-form h2 { font-size: 20px; font-weight: 700; color: #e8eaf6; margin-bottom: 4px; }
+    .auth-form .sub { color: #7b82a8; font-size: 13px; margin-bottom: 22px; }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block; font-size: 11px; font-weight: 700;
+      color: #7b82a8; text-transform: uppercase;
+      letter-spacing: 0.07em; margin-bottom: 6px;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap .ico {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%); font-size: 15px; pointer-events: none;
+    }
+    .field input {
+      width: 100%; background: #13151f;
+      border: 1px solid #2e3250; border-radius: 9px;
+      padding: 11px 14px 11px 40px;
+      color: #e8eaf6; font-size: 14px; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus {
+      border-color: #4f8ef7;
+      box-shadow: 0 0 0 3px rgba(79,142,247,0.12);
+    }
+    .pw-toggle {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer; font-size: 15px; color: #7b82a8; user-select: none;
+    }
+
+    .alert {
+      border-radius: 8px; padding: 10px 13px;
+      font-size: 13px; margin-bottom: 14px;
+    }
+    .alert.error   { background:#3b1e1e; border:1px solid #f87171; color:#f87171; }
+    .alert.success { background:#1a3a2a; border:1px solid #34d399; color:#34d399; }
+
+    .forgot {
+      text-align: right; margin-top: -8px; margin-bottom: 16px;
+      font-size: 12px; color: #4f8ef7; cursor: pointer;
+    }
+    .check-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 18px; font-size: 13px; color: #7b82a8;
+    }
+    .check-row input { accent-color: #4f8ef7; width:15px; height:15px; }
+
+    .btn {
+      width: 100%; padding: 12px;
+      background: linear-gradient(135deg, #4f8ef7, #a78bfa);
+      color: #fff; border: none; border-radius: 9px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 5px 18px rgba(79,142,247,0.3);
+    }
+    .btn:hover  { opacity: 0.9; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .switch-link { text-align: center; margin-top: 18px; font-size: 13px; color: #7b82a8; }
+    .switch-link span { color: #4f8ef7; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <div class="deco d1"></div>
+  <div class="deco d2"></div>
+
+  <div class="login-card">
+
+    <div class="brand">
+      <div class="brand-icon">🛍️</div>
+      <div class="brand-name">VentesStat</div>
+      <div class="brand-sub">Plateforme de collecte & analyse commerciale</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Se connecter</button>
+      <button class="auth-tab"        onclick="switchTab('signup')">S'inscrire</button>
+    </div>
+
+    <!-- ── Connexion ────────────────────────────────────────── -->
+    <div class="auth-form active" id="form-login">
+      <h2>Bon retour 👋</h2>
+      <p class="sub">Connectez-vous à votre compte</p>
+
+      {% if error %}
+      <div class="alert error">❌ {{ error }}</div>
+      {% endif %}
+      {% if reg_success %}
+      <div class="alert success">✅ {{ reg_success }}</div>
+      {% endif %}
+
+      <form method="POST" action="/login">
+        <div class="field">
+          <label>Nom d'utilisateur</label>
+          <div class="input-wrap">
+            <span class="ico">👤</span>
+            <input type="text" name="username" placeholder="Votre nom d'utilisateur" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Mot de passe</label>
+          <div class="input-wrap">
+            <span class="ico">🔒</span>
+            <input type="password" id="login-pass" name="password" placeholder="Votre mot de passe" required />
+            <span class="pw-toggle" onclick="togglePw('login-pass', this)">👁️</span>
+          </div>
+        </div>
+        <div class="forgot">Mot de passe oublié ?</div>
+        <button type="submit" class="btn">Se connecter →</button>
+      </form>
+
+      <div class="switch-link">
+        Pas encore de compte ?
+        <span onclick="switchTab('signup')">S'inscrire</span>
+      </div>
+    </div>
+
+    <!-- ── Inscription ──────────────────────────────────────── -->
+    <div class="auth-form" id="form-signup">
+      <h2>Créer un compte</h2>
+      <p class="sub">Rejoignez VentesStat gratuitement</p>
+
+      {% if reg_error %}
+      <div class="alert error">❌ {{ reg_error }}</div>
+      {% endif %}
+
+      <form method="POST" action="/register">
+        <div class="field">
+          <label>Nom d'utilisateur</label>
+          <div class="input-wrap">
+            <span class="ico">👤</span>
+            <input type="text" name="username" placeholder="Minimum 3 caractères" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Mot de passe</label>
+          <div class="input-wrap">
+            <span class="ico">🔒</span>
+            <input type="password" id="signup-pass" name="password" placeholder="Minimum 6 caractères" required />
+            <span class="pw-toggle" onclick="togglePw('signup-pass', this)">👁️</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Confirmer le mot de passe</label>
+          <div class="input-wrap">
+            <span class="ico">🔒</span>
+            <input type="password" name="confirm" placeholder="Répétez le mot de passe" required />
+          </div>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="terms" required />
+          <label for="terms">J'accepte les conditions d'utilisation</label>
+        </div>
+        <button type="submit" class="btn">Créer mon compte →</button>
+      </form>
+
+      <div class="switch-link">
+        Déjà un compte ?
+        <span onclick="switchTab('login')">Se connecter</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll(".auth-tab").forEach((t, i) =>
+        t.classList.toggle("active", (tab === "login" ? 0 : 1) === i)
+      );
+      document.getElementById("form-login").classList.toggle("active", tab === "login");
+      document.getElementById("form-signup").classList.toggle("active", tab === "signup");
+    }
+
+    function togglePw(id, icon) {
+      const input = document.getElementById(id);
+      input.type = input.type === "password" ? "text" : "password";
+      icon.textContent = input.type === "password" ? "👁️" : "🙈";
+    }
+
+    // Si erreur d'inscription → ouvrir onglet inscription automatiquement
+    {% if reg_error %}
+    switchTab('signup');
+    {% endif %}
+  </script>
+
+</body>
+</html>
